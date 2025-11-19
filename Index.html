@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Retro Games</title>
+
+<style>
+    body {
+        margin: 0;
+        background: #111;
+        color: #fff;
+        font-family: Arial;
+    }
+
+    header {
+        background: #222;
+        padding: 15px;
+        text-align: center;
+        font-size: 22px;
+        font-weight: bold;
+    }
+
+    nav {
+        background: #000;
+        display: flex;
+        overflow-x: auto;
+        padding: 10px;
+        gap: 15px;
+    }
+
+    nav button {
+        background: #333;
+        color: #fff;
+        border: none;
+        padding: 10px 15px;
+        border-radius: 8px;
+        cursor: pointer;
+        font-size: 16px;
+        white-space: nowrap;
+    }
+
+    #gamesList {
+        padding: 20px;
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 15px;
+    }
+
+    .gameItem {
+        background: #222;
+        padding: 10px;
+        border-radius: 8px;
+        cursor: pointer;
+        text-align: center;
+    }
+
+    .gameItem img {
+        width: 100%;
+        border-radius: 8px;
+        margin-bottom: 5px;
+    }
+
+    iframe {
+        width: 100vw;
+        height: 90vh;
+        border: none;
+        display: none;
+    }
+
+    #backBtn, #fullscreenBtn {
+        display: none;
+        padding: 10px 20px;
+        border: none;
+        margin: 10px;
+        cursor: pointer;
+        border-radius: 8px;
+        font-size: 16px;
+    }
+
+    #backBtn { background: red; }
+    #fullscreenBtn { background: green; }
+</style>
+</head>
+
+<body>
+
+<header>Retro Games</header>
+
+<div style="
+    background:#222;
+    padding:12px;
+    text-align:center;
+    font-size:15px;
+    color:#ccc;
+">
+⚠️ Alguns jogos podem não funcionar em certos dispositivos.  
+Atualizações serão adicionadas em breve! 🔧🎮
+</div>
+
+<nav>
+    <button onclick="loadCategory('arcade')">Arcade</button>
+    <button onclick="loadCategory('nes')">NES</button>
+    <button onclick="loadCategory('snes')">SNES</button>
+    <button onclick="loadCategory('megadrive')">Mega Drive</button>
+    <button onclick="loadCategory('gba')">GBA</button>
+    <button onclick="loadCategory('html5')">HTML5</button>
+</nav>
+
+<button id="backBtn" onclick="backMenu()">⬅ Voltar</button>
+<button id="fullscreenBtn" onclick="goFull()">🖵 Tela Cheia</button>
+
+<div id="gamesList">Escolha uma categoria acima 👆</div>
+
+<iframe id="game"></iframe>
+
+<script>
+const categories = {
+
+    arcade: [
+        { name: "Pac-Man", url: "https://www.retrogames.cc/embed/23827-pac-man.html", img: "https://i.imgur.com/6e1m9ij.png" },
+        { name: "Galaga", url: "https://www.retrogames.cc/embed/23828-galaga.html", img: "https://i.imgur.com/w9NcRzM.png" },
+        { name: "Donkey Kong", url: "https://www.retrogames.cc/embed/23853-donkey-kong.html", img: "https://i.imgur.com/9i4HqLr.png" },
+        { name: "Metal Slug 1", url: "https://www.retrogames.cc/embed/23882-metal-slug-1.html", img: "https://i.imgur.com/1PK7D5h.png" },
+        { name: "Metal Slug 2", url: "https://www.retrogames.cc/embed/23883-metal-slug-2.html", img: "https://i.imgur.com/1PK7D5h.png" },
+        { name: "Metal Slug X", url: "https://www.retrogames.cc/embed/23884-metal-slug-x.html", img: "https://i.imgur.com/1PK7D5h.png" },
+        { name: "Street Fighter II", url: "https://www.retrogames.cc/embed/24019-street-fighter-ii-world-warrior.html", img: "https://i.imgur.com/nFf64kT.png" },
+        { name: "KOF 97", url: "https://www.retrogames.cc/embed/23973-the-king-of-fighters-97.html", img: "https://i.imgur.com/BnqLQWW.png" }
+    ],
+
+    nes: [
+        { name: "Super Mario Bros", url: "https://www.retrogames.cc/embed/32010-super-mario-bros-nes.html", img: "https://i.imgur.com/5cZq5LN.png" },
+        { name: "Contra", url: "https://www.retrogames.cc/embed/36378-contra-usa.html", img: "https://i.imgur.com/dxO3A10.png" },
+        { name: "Castlevania", url: "https://www.retrogames.cc/embed/32043-castlevania-usa.html", img: "https://i.imgur.com/lPMW8to.png" },
+        { name: "Tetris", url: "https://www.retrogames.cc/embed/32036-tetris-usa.html", img: "https://i.imgur.com/gxzH1pc.png" },
+        { name: "Double Dragon", url: "https://www.retrogames.cc/embed/36401-double-dragon.html", img: "https://i.imgur.com/e9eM5qm.png" }
+    ],
+
+    snes: [
+        { name: "Super Mario World", url: "https://www.retrogames.cc/embed/42194-super-mario-world-usa.html", img: "https://i.imgur.com/1uNkKTw.png" },
+        { name: "Donkey Kong Country", url: "https://www.retrogames.cc/embed/42098-donkey-kong-country-usa.html", img: "https://i.imgur.com/JyOvQb1.png" },
+        { name: "Mega Man X", url: "https://www.retrogames.cc/embed/42169-mega-man-x-usa.html", img: "https://i.imgur.com/LwGkWqk.png" },
+        { name: "SF II Turbo", url: "https://www.retrogames.cc/embed/42195-street-fighter-ii-turbo.html", img: "https://i.imgur.com/nFf64kT.png" }
+    ],
+
+    megadrive: [
+        { name: "Sonic 1", url: "https://www.retrogames.cc/embed/40642-sonic-the-hedgehog-world.html", img: "https://i.imgur.com/yW7wVqL.png" },
+        { name: "Sonic 2", url: "https://www.retrogames.cc/embed/40643-sonic-the-hedgehog-2-world.html", img: "https://i.imgur.com/yW7wVqL.png" },
+        { name: "Mortal Kombat", url: "https://www.retrogames.cc/embed/40271-mortal-kombat-world.html", img: "https://i.imgur.com/W8V7Kmx.png" }
+    ],
+
+    gba: [
+        { name: "Pokémon Fire Red", url: "https://www.retrogames.cc/embed/35806-pokemon-firered-version-u.html", img: "https://i.imgur.com/1YgQdFv.png" },
+        { name: "Pokémon Emerald", url: "https://www.retrogames.cc/embed/35809-pokemon-emerald-u.html", img: "https://i.imgur.com/VE7N1O0.png" },
+        { name: "GTA Advance", url: "https://www.retrogames.cc/embed/35269-grand-theft-auto-advance-u.html", img: "https://i.imgur.com/3i5uP0C.png" }
+    ],
+
+    html5: [
+        { name: "Slope", url: "https://funhtml5games.com/slope/index.html", img: "https://i.imgur.com/TtE5xmy.png" },
+        { name: "Moto X3M", url: "https://funhtml5games.com/motox3m/index.html", img: "https://i.imgur.com/VDZAjtG.png" },
+        { name: "Subway Surfers", url: "https://ubg98.github.io/subwaysurfers/", img: "https://i.imgur.com/0RJ2xWq.png" },
+        { name: "Flappy Bird", url: "https://funhtml5games.com/flappybird/index.html", img: "https://i.imgur.com/rF2gkHc.png" }
+    ]
+};
+
+function loadCategory(cat) {
+    const list = document.getElementById("gamesList");
+    const frame = document.getElementById("game");
+
+    frame.style.display = "none";
+    document.getElementById("backBtn").style.display = "none";
+    document.getElementById("fullscreenBtn").style.display = "none";
+
+    list.innerHTML = "";
+
+    categories[cat].forEach(g => {
+        list.innerHTML += `
+        <div class='gameItem' onclick="startGame('${g.url}')">
+            <img src="${g.img}">
+            <p>${g.name}</p>
+        </div>`;
+    });
+}
+
+function startGame(url) {
+    document.getElementById("gamesList").innerHTML = "";
+    const frame = document.getElementById("game");
+
+    frame.src = url;
+    frame.style.display = "block";
+
+    document.getElementById("backBtn").style.display = "inline-block";
+    document.getElementById("fullscreenBtn").style.display = "inline-block";
+}
+
+function backMenu() {
+    document.getElementById("game").style.display = "none";
+    document.getElementById("backBtn").style.display = "none";
+    document.getElementById("fullscreenBtn").style.display = "none";
+    document.getElementById("gamesList").innerHTML = "Escolha uma categoria acima 👆";
+}
+
+function goFull() {
+    const frame = document.getElementById("game");
+    if (frame.requestFullscreen) frame.requestFullscreen();
+}
+</script>
+
+</body>
+</html>
